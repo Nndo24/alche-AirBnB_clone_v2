@@ -18,7 +18,7 @@ class State(BaseModel, Base):
     else:
         @property
         def cities(self):
-            """Return list of City instances."""
+            """Return list of City instances linked to this State."""
             from models import storage
             from models.city import City
             all_cities = storage.all(City)
