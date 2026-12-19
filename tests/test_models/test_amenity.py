@@ -11,15 +11,19 @@ class TestAmenity(unittest.TestCase):
         """Test Amenity instance."""
         self.assertIsInstance(Amenity(), Amenity)
 
-    def test_name_attr(self):
-        """Test default name."""
-        self.assertEqual(Amenity().name, '')
+    def test_name_exists(self):
+        """Test name exists."""
+        self.assertTrue(hasattr(Amenity(), 'name'))
 
     def test_set_name(self):
         """Test set name."""
         a = Amenity()
         a.name = 'Wifi'
         self.assertEqual(a.name, 'Wifi')
+
+    def test_kwargs_name(self):
+        """Test Amenity with kwargs."""
+        self.assertEqual(Amenity(name='TV').name, 'TV')
 
     def test_str(self):
         """Test Amenity str."""

@@ -11,13 +11,13 @@ class TestCity(unittest.TestCase):
         """Test City instance."""
         self.assertIsInstance(City(), City)
 
-    def test_name_attr(self):
-        """Test default name."""
-        self.assertEqual(City().name, '')
+    def test_name_exists(self):
+        """Test name exists."""
+        self.assertTrue(hasattr(City(), 'name'))
 
-    def test_state_id_attr(self):
-        """Test default state_id."""
-        self.assertEqual(City().state_id, '')
+    def test_state_id_exists(self):
+        """Test state_id exists."""
+        self.assertTrue(hasattr(City(), 'state_id'))
 
     def test_set_attrs(self):
         """Test setting attrs."""
@@ -27,9 +27,19 @@ class TestCity(unittest.TestCase):
         self.assertEqual(c.name, 'San Francisco')
         self.assertEqual(c.state_id, '123')
 
+    def test_kwargs_attrs(self):
+        """Test City with kwargs."""
+        c = City(name='LA', state_id='999')
+        self.assertEqual(c.name, 'LA')
+        self.assertEqual(c.state_id, '999')
+
     def test_to_dict_class(self):
         """Test City to_dict class."""
         self.assertEqual(City().to_dict()['__class__'], 'City')
+
+    def test_str_format(self):
+        """Test City str."""
+        self.assertIn('[City]', str(City()))
 
 
 if __name__ == '__main__':

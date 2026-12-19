@@ -112,7 +112,7 @@ class HBNBCommand(cmd.Cmd):
             storage.save()
 
     def do_all(self, arg):
-        """Print all instances, optionally filtered by class."""
+        """Print all instances, optionally filtered."""
         args = arg.split()
         if len(args) > 0:
             if args[0] not in HBNBCommand.classes:
@@ -164,7 +164,7 @@ class HBNBCommand(cmd.Cmd):
         obj.save()
 
     def do_count(self, arg):
-        """Retrieve the number of instances of a class."""
+        """Retrieve the number of instances."""
         args = arg.split()
         if len(args) == 0:
             print("** class doesn't exist **")

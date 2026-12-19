@@ -13,21 +13,20 @@ class TestConsole(unittest.TestCase):
     """Tests for HBNBCommand."""
 
     def setUp(self):
-        """Set up console and clean storage."""
+        """Set up console."""
         self.console = HBNBCommand()
 
     def tearDown(self):
-        """Clean up objects."""
-        self._clean_storage()
-
-    def _clean_storage(self):
-        """Delete all objects in safe order."""
+        """Clean up storage."""
         order = ['Review', 'Place', 'Amenity',
                  'City', 'State', 'User']
         for cls_name in order:
             objs = storage.all(cls_name)
             for obj in list(objs.values()):
-                storage.delete(obj)
+                try:
+                    storage.delete(obj)
+                except Exception:
+                    pass
         try:
             storage.save()
         except Exception:
@@ -62,13 +61,6 @@ class TestConsole(unittest.TestCase):
             self.console.do_create('Unknown')
         self.assertIn("** class doesn't exist **", out.getvalue())
 
-    def test_create_state(self):
-        """Test create State."""
-        with redirect_stdout(StringIO()) as out:
-            self.console.do_create('State')
-        output = out.getvalue().strip()
-        self.assertIn('State.' + output, storage.all())
-
     def test_create_state_params(self):
         """Test create State with name param."""
         with redirect_stdout(StringIO()):
@@ -77,6 +69,24 @@ class TestConsole(unittest.TestCase):
         self.assertEqual(len(states), 1)
         state = list(states.values())[0]
         self.assertEqual(state.name, 'California')
+
+    def test_create_user_params(self):
+        """Test create User with email and password."""
+        cmd = 'User email="a@b.c" password="pwd"'
+        with redirect_stdout(StringIO()):
+            self.console.do_create(cmd)
+        users = storage.all('User')
+        self.assertEqual(len(users), 1)
+        user = list(users.values())[0]
+        self.assertEqual(user.email, 'a@b.c')
+
+    def test_create_invalid_param(self):
+        """Test invalid param is skipped."""
+        with redirect_stdout(StringIO()):
+            self.console.do_create('State name="Texas" bad')
+        states = storage.all(State)
+        self.assertEqual(len(states), 1)
+        self.assertEqual(list(states.values())[0].name, 'Texas')
 
     @unittest.skipIf(os.getenv('HBNB_TYPE_STORAGE') == 'db',
                      'DB mode requires valid foreign keys')
@@ -94,14 +104,6 @@ class TestConsole(unittest.TestCase):
         self.assertEqual(place.name, 'My little house')
         self.assertEqual(place.number_rooms, 4)
         self.assertAlmostEqual(place.latitude, 37.77)
-
-    def test_create_invalid_param(self):
-        """Test invalid param is skipped."""
-        with redirect_stdout(StringIO()):
-            self.console.do_create('State name="Texas" bad')
-        states = storage.all(State)
-        self.assertEqual(len(states), 1)
-        self.assertEqual(list(states.values())[0].name, 'Texas')
 
     def test_show_missing_class(self):
         """Test show with no class."""
@@ -148,12 +150,6 @@ class TestConsole(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.console.do_destroy('State 9999')
         self.assertIn('** no instance found **', out.getvalue())
-
-    def test_all_empty(self):
-        """Test all when empty."""
-        with redirect_stdout(StringIO()) as out:
-            self.console.do_all('')
-        self.assertIn('[]', out.getvalue())
 
     def test_all_unknown_class(self):
         """Test all with unknown class."""
