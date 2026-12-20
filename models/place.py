@@ -40,8 +40,9 @@ class Place(BaseModel, Base):
             "Review", backref="place",
             cascade="all, delete-orphan")
         amenities = relationship(
-            "Amenity", secondary=place_amenity,
-            back_populates="place_amenities", viewonly=False)
+            "Amenity",
+            secondary=place_amenity,
+            viewonly=False)
     else:
         def __init__(self, *args, **kwargs):
             """Initialize Place for FileStorage."""
