@@ -1,6 +1,4 @@
--- Prepares a MySQL server for the project (test)
--- Creates database hbnb_test_db and user hbnb_test
-
+-- Prepares a MySQL server for the project
 CREATE DATABASE IF NOT EXISTS hbnb_test_db;
 CREATE USER IF NOT EXISTS 'hbnb_test'@'localhost' IDENTIFIED BY 'hbnb_test_pwd';
 GRANT ALL PRIVILEGES ON hbnb_test_db.* TO 'hbnb_test'@'localhost';
