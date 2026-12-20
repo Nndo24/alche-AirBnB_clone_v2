@@ -16,5 +16,5 @@ class Amenity(BaseModel, Base):
             "Place",
             secondary="place_amenity",
             back_populates="amenities",
-            viewonly=False,
+            viewonly=False
         )
