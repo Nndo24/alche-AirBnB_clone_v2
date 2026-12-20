@@ -62,7 +62,8 @@ class FileStorage:
             "Review": Review,
         }
         try:
-            with open(FileStorage.__file_path, "r", encoding="utf-8") as f:
+            with open(FileStorage.__file_path, "r",
+                      encoding="utf-8") as f:
                 data = json.load(f)
             for key, value in data.items():
                 cls_name = value.get("__class__")

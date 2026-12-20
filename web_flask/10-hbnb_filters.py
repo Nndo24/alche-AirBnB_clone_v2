@@ -14,16 +14,16 @@ def close_db(error):
     storage.close()
 
 
-@app.route('/hbnb_filters', strict_slashes=False)
+@app.route("/hbnb_filters", strict_slashes=False)
 def hbnb_filters():
     """Display HTML page with filters."""
     states = sorted(storage.all(State).values(),
                     key=lambda x: x.name)
     amenities = sorted(storage.all(Amenity).values(),
                        key=lambda x: x.name)
-    return render_template('10-hbnb_filters.html',
+    return render_template("10-hbnb_filters.html",
                            states=states, amenities=amenities)
 
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
