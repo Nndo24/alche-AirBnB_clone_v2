@@ -15,10 +15,13 @@ class HBNBCommand(cmd.Cmd):
     """Command interpreter class."""
     prompt = "(hbnb) "
     classes = {
-        "BaseModel": BaseModel, "User": User,
-        "State": State, "City": City,
-        "Amenity": Amenity, "Place": Place,
-        "Review": Review
+        "BaseModel": BaseModel,
+        "User": User,
+        "State": State,
+        "City": City,
+        "Amenity": Amenity,
+        "Place": Place,
+        "Review": Review,
     }
 
     def do_quit(self, arg):
@@ -39,64 +42,27 @@ class HBNBCommand(cmd.Cmd):
         if not arg:
             print("** class name missing **")
             return
-        parts = arg.split(None, 1)
-        cls_name = parts[0]
-        if cls_name not in HBNBCommand.classes:
+        args = arg.split()
+        if args[0] not in HBNBCommand.classes:
             print("** class doesn't exist **")
             return
-        obj = HBNBCommand.classes[cls_name]()
-        rest = parts[1] if len(parts) > 1 else ""
-        i = 0
-        n = len(rest)
-        while i < n:
-            while i < n and rest[i] == " ":
-                i += 1
-            if i >= n:
-                break
-            start = i
-            while i < n and rest[i] != "=" and rest[i] != " ":
-                i += 1
-            if i >= n or rest[i] != "=":
-                while i < n and rest[i] != " ":
-                    i += 1
-                continue
-            key = rest[start:i]
-            i += 1
-            if i < n and rest[i] == '"':
-                i += 1
-                chars = []
-                closed = False
-                while i < n:
-                    if rest[i] == "\\" and i + 1 < n and \
-                            rest[i + 1] == '"':
-                        chars.append('"')
-                        i += 2
-                    elif rest[i] == '"':
-                        closed = True
-                        i += 1
-                        break
-                    else:
-                        chars.append(rest[i])
-                        i += 1
-                if not closed:
-                    continue
-                val = "".join(chars).replace("_", " ")
-                setattr(obj, key, val)
-            else:
-                vstart = i
-                while i < n and rest[i] != " ":
-                    i += 1
-                token = rest[vstart:i]
-                if "." in token:
+        obj = HBNBCommand.classes[args[0]]()
+        for param in args[1:]:
+            if "=" in param:
+                key, value = param.split("=", 1)
+                if value.startswith('"') and value.endswith('"'):
+                    value = value[1:-1].replace("_", " ")
+                elif "." in value:
                     try:
-                        setattr(obj, key, float(token))
+                        value = float(value)
                     except ValueError:
-                        pass
+                        continue
                 else:
                     try:
-                        setattr(obj, key, int(token))
+                        value = int(value)
                     except ValueError:
-                        pass
+                        continue
+                setattr(obj, key, value)
         obj.save()
         print(obj.id)
 
@@ -148,8 +114,7 @@ class HBNBCommand(cmd.Cmd):
         if not args:
             objs = storage.all().values()
         else:
-            objs = storage.all(
-                HBNBCommand.classes[args[0]]).values()
+            objs = storage.all(HBNBCommand.classes[args[0]]).values()
         print([str(obj) for obj in objs])
 
     def do_update(self, arg):
@@ -177,8 +142,7 @@ class HBNBCommand(cmd.Cmd):
             return
         attr = args[2]
         val = args[3]
-        if val.startswith('"') and val.endswith('"') and \
-                len(val) >= 2:
+        if val.startswith('"') and val.endswith('"') and len(val) >= 2:
             val = val[1:-1]
         else:
             try:

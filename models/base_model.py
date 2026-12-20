@@ -12,10 +12,8 @@ Base = declarative_base()
 class BaseModel:
     """Base class for all hbnb models."""
     id = Column(String(60), primary_key=True, nullable=False)
-    created_at = Column(
-        DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(
-        DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
     def __init__(self, *args, **kwargs):
         """Initialize BaseModel instance."""
@@ -29,10 +27,12 @@ class BaseModel:
                     if isinstance(value, str):
                         try:
                             value = datetime.strptime(
-                                value, "%Y-%m-%dT%H:%M:%S.%f")
+                                value, "%Y-%m-%dT%H:%M:%S.%f"
+                            )
                         except ValueError:
                             value = datetime.strptime(
-                                value, "%Y-%m-%dT%H:%M:%S")
+                                value, "%Y-%m-%dT%H:%M:%S"
+                            )
                     setattr(self, key, value)
                 else:
                     setattr(self, key, value)
@@ -52,7 +52,8 @@ class BaseModel:
         d = self.__dict__.copy()
         d.pop("_sa_instance_state", None)
         return "[{}] ({}) {}".format(
-            self.__class__.__name__, self.id, d)
+            self.__class__.__name__, self.id, d
+        )
 
     def save(self):
         """Update updated_at and save to storage."""

@@ -20,10 +20,13 @@ class FileStorage:
         if cls is None:
             return FileStorage.__objects
         classes = {
-            "BaseModel": BaseModel, "User": User,
-            "State": State, "City": City,
-            "Amenity": Amenity, "Place": Place,
-            "Review": Review
+            "BaseModel": BaseModel,
+            "User": User,
+            "State": State,
+            "City": City,
+            "Amenity": Amenity,
+            "Place": Place,
+            "Review": Review,
         }
         if isinstance(cls, str):
             cls = classes.get(cls)
@@ -50,14 +53,16 @@ class FileStorage:
     def reload(self):
         """Deserialize JSON file to __objects if it exists."""
         classes = {
-            "BaseModel": BaseModel, "User": User,
-            "State": State, "City": City,
-            "Amenity": Amenity, "Place": Place,
-            "Review": Review
+            "BaseModel": BaseModel,
+            "User": User,
+            "State": State,
+            "City": City,
+            "Amenity": Amenity,
+            "Place": Place,
+            "Review": Review,
         }
         try:
-            with open(FileStorage.__file_path, "r",
-                      encoding="utf-8") as f:
+            with open(FileStorage.__file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             for key, value in data.items():
                 cls_name = value.get("__class__")
