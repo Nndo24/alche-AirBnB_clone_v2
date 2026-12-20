@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""State module for hbnb clone."""
+"""Defines State class."""
 from os import getenv
 from sqlalchemy import Column, String
 from sqlalchemy.orm import relationship
@@ -7,22 +7,22 @@ from models.base_model import BaseModel, Base
 
 
 class State(BaseModel, Base):
-    """Represent a state."""
-    __tablename__ = 'states'
+    """Represents a state."""
+    __tablename__ = "states"
     name = Column(String(128), nullable=False)
 
-    if getenv('HBNB_TYPE_STORAGE') == 'db':
+    if getenv("HBNB_TYPE_STORAGE") == "db":
         cities = relationship(
-            'City', backref='state',
-            cascade='all, delete, delete-orphan')
+            "City", backref="state",
+            cascade="all, delete-orphan")
     else:
         @property
         def cities(self):
-            """Return list of City instances linked to this State."""
+            """Return list of City instances linked to State."""
             from models import storage
             from models.city import City
-            all_cities = storage.all(City)
+            all_cities = storage.all(City).values()
             return [
-                city for city in all_cities.values()
+                city for city in all_cities
                 if city.state_id == self.id
             ]

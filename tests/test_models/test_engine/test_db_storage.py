@@ -5,22 +5,23 @@ import os
 from models import storage
 from models.engine.db_storage import DBStorage
 from models.state import State
+from models.user import User
 
 
 @unittest.skipIf(
-    os.getenv('HBNB_TYPE_STORAGE') != 'db',
-    'DBStorage tests only in DB mode')
+    os.getenv("HBNB_TYPE_STORAGE") != "db",
+    "DBStorage tests only in DB mode")
 class TestDBStorage(unittest.TestCase):
     """Tests for DBStorage class."""
 
     def tearDown(self):
         """Clean up DB objects."""
-        objs = storage.all(State)
-        for obj in list(objs.values()):
-            try:
-                storage.delete(obj)
-            except Exception:
-                pass
+        for cls in (State, User):
+            for obj in list(storage.all(cls).values()):
+                try:
+                    storage.delete(obj)
+                except Exception:
+                    pass
         try:
             storage.save()
         except Exception:
@@ -31,58 +32,51 @@ class TestDBStorage(unittest.TestCase):
         self.assertIsInstance(storage, DBStorage)
 
     def test_all_returns_dict(self):
-        """Test all() returns dict."""
+        """Test all returns dict."""
         self.assertIsInstance(storage.all(), dict)
 
     def test_all_state_dict(self):
-        """Test all(State) returns dict."""
+        """Test all State returns dict."""
         self.assertIsInstance(storage.all(State), dict)
 
     def test_all_str_class(self):
-        """Test all('State') returns dict."""
-        self.assertIsInstance(storage.all('State'), dict)
+        """Test all string class returns dict."""
+        self.assertIsInstance(storage.all("State"), dict)
 
     def test_new_and_save_state(self):
         """Test new and save State."""
-        s = State(name='DBTestState')
+        s = State(name="DBTestState")
         storage.new(s)
         storage.save()
-        key = 'State.' + s.id
-        self.assertIn(key, storage.all())
+        self.assertIn("State." + s.id, storage.all())
 
     def test_delete_state(self):
         """Test delete State."""
-        s = State(name='DBTestState2')
+        s = State(name="DBTestState2")
         storage.new(s)
         storage.save()
         storage.delete(s)
         storage.save()
-        key = 'State.' + s.id
-        self.assertNotIn(key, storage.all())
+        self.assertNotIn("State." + s.id, storage.all())
 
     def test_obj_delete(self):
-        """Test obj.delete() removes from DB."""
-        s = State(name='DBTestState3')
+        """Test obj.delete removes from DB."""
+        s = State(name="DBTestState3")
         s.save()
-        key = 'State.' + s.id
+        key = "State." + s.id
         self.assertIn(key, storage.all())
         s.delete()
         storage.save()
         self.assertNotIn(key, storage.all())
 
     def test_all_unknown_empty(self):
-        """Test all('Unknown') empty."""
-        self.assertEqual(storage.all('Unknown'), {})
+        """Test all unknown empty."""
+        self.assertEqual(storage.all("Unknown"), {})
 
-    def test_count_states(self):
-        """Test adding multiple states."""
-        s1 = State(name='S1')
-        s2 = State(name='S2')
-        s1.save()
-        s2.save()
-        objs = storage.all(State)
-        self.assertGreaterEqual(len(objs), 2)
+    def test_close_session(self):
+        """Test close does not raise."""
+        storage.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

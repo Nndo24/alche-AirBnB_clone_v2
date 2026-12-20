@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""FileStorage module for hbnb clone."""
+"""Defines FileStorage class for JSON serialization."""
 import json
 from models.base_model import BaseModel
 from models.user import User
@@ -11,53 +11,56 @@ from models.review import Review
 
 
 class FileStorage:
-    """Manage storage in JSON file."""
-    __file_path = 'file.json'
+    """Serialize instances to JSON and deserialize back."""
+    __file_path = "file.json"
     __objects = {}
 
     def all(self, cls=None):
-        """Return dictionary of objects, optionally filtered."""
-        classes = {
-            'BaseModel': BaseModel, 'User': User, 'State': State,
-            'City': City, 'Amenity': Amenity, 'Place': Place,
-            'Review': Review
-        }
+        """Return dict of objects, optionally filtered by class."""
         if cls is None:
             return FileStorage.__objects
+        classes = {
+            "BaseModel": BaseModel, "User": User,
+            "State": State, "City": City,
+            "Amenity": Amenity, "Place": Place,
+            "Review": Review
+        }
         if isinstance(cls, str):
             cls = classes.get(cls)
         if cls is None:
             return {}
         return {
-            key: value for key, value in FileStorage.__objects.items()
-            if isinstance(value, cls)
+            k: v for k, v in FileStorage.__objects.items()
+            if isinstance(v, cls)
         }
 
     def new(self, obj):
-        """Add new object to storage."""
+        """Add obj to __objects."""
         key = "{}.{}".format(obj.__class__.__name__, obj.id)
         FileStorage.__objects[key] = obj
 
     def save(self):
-        """Save storage dictionary to file."""
-        temp = {}
-        for key, value in FileStorage.__objects.items():
-            temp[key] = value.to_dict()
-        with open(FileStorage.__file_path, 'w') as f:
-            json.dump(temp, f)
+        """Serialize __objects to JSON file."""
+        data = {}
+        for key, obj in FileStorage.__objects.items():
+            data[key] = obj.to_dict()
+        with open(FileStorage.__file_path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
 
     def reload(self):
-        """Load storage dictionary from file."""
+        """Deserialize JSON file to __objects if it exists."""
         classes = {
-            'BaseModel': BaseModel, 'User': User, 'State': State,
-            'City': City, 'Amenity': Amenity, 'Place': Place,
-            'Review': Review
+            "BaseModel": BaseModel, "User": User,
+            "State": State, "City": City,
+            "Amenity": Amenity, "Place": Place,
+            "Review": Review
         }
         try:
-            with open(FileStorage.__file_path, 'r') as f:
-                temp = json.load(f)
-            for key, value in temp.items():
-                cls_name = value.get('__class__')
+            with open(FileStorage.__file_path, "r",
+                      encoding="utf-8") as f:
+                data = json.load(f)
+            for key, value in data.items():
+                cls_name = value.get("__class__")
                 if cls_name in classes:
                     self.new(classes[cls_name](**value))
         except FileNotFoundError:
@@ -67,9 +70,8 @@ class FileStorage:
         """Delete obj from __objects if present."""
         if obj is not None:
             key = "{}.{}".format(obj.__class__.__name__, obj.id)
-            if key in FileStorage.__objects:
-                del FileStorage.__objects[key]
+            FileStorage.__objects.pop(key, None)
 
     def close(self):
-        """Call reload() method for deserializing JSON file."""
+        """Call reload() to deserialize JSON file."""
         self.reload()

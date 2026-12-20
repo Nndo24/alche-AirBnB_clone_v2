@@ -13,16 +13,12 @@ from models.review import Review
 
 class HBNBCommand(cmd.Cmd):
     """Command interpreter class."""
-
-    prompt = '(hbnb) '
+    prompt = "(hbnb) "
     classes = {
-        'BaseModel': BaseModel,
-        'User': User,
-        'State': State,
-        'City': City,
-        'Amenity': Amenity,
-        'Place': Place,
-        'Review': Review
+        "BaseModel": BaseModel, "User": User,
+        "State": State, "City": City,
+        "Amenity": Amenity, "Place": Place,
+        "Review": Review
     }
 
     def do_quit(self, arg):
@@ -31,7 +27,7 @@ class HBNBCommand(cmd.Cmd):
 
     def do_EOF(self, arg):
         """Exit on EOF."""
-        print('')
+        print("")
         return True
 
     def emptyline(self):
@@ -39,86 +35,117 @@ class HBNBCommand(cmd.Cmd):
         pass
 
     def do_create(self, arg):
-        """Create a new instance with optional parameters."""
-        args = arg.split()
-        if len(args) == 0:
-            print('** class name missing **')
+        """Create new instance with optional parameters."""
+        if not arg:
+            print("** class name missing **")
             return
-        if args[0] not in HBNBCommand.classes:
+        parts = arg.split(None, 1)
+        cls_name = parts[0]
+        if cls_name not in HBNBCommand.classes:
             print("** class doesn't exist **")
             return
-        obj = HBNBCommand.classes[args[0]]()
-        for param in args[1:]:
-            if '=' not in param:
+        obj = HBNBCommand.classes[cls_name]()
+        rest = parts[1] if len(parts) > 1 else ""
+        i = 0
+        n = len(rest)
+        while i < n:
+            while i < n and rest[i] == " ":
+                i += 1
+            if i >= n:
+                break
+            start = i
+            while i < n and rest[i] != "=" and rest[i] != " ":
+                i += 1
+            if i >= n or rest[i] != "=":
+                while i < n and rest[i] != " ":
+                    i += 1
                 continue
-            key, value = param.split('=', 1)
-            if not key or not value:
-                continue
-            if value.startswith('"'):
-                if len(value) < 2 or not value.endswith('"'):
-                    continue
-                value = value[1:-1]
-                value = value.replace('\\"', '"')
-                value = value.replace('_', ' ')
-                setattr(obj, key, value)
-            else:
-                try:
-                    if '.' in value:
-                        setattr(obj, key, float(value))
+            key = rest[start:i]
+            i += 1
+            if i < n and rest[i] == '"':
+                i += 1
+                chars = []
+                closed = False
+                while i < n:
+                    if rest[i] == "\\" and i + 1 < n and \
+                            rest[i + 1] == '"':
+                        chars.append('"')
+                        i += 2
+                    elif rest[i] == '"':
+                        closed = True
+                        i += 1
+                        break
                     else:
-                        setattr(obj, key, int(value))
-                except ValueError:
+                        chars.append(rest[i])
+                        i += 1
+                if not closed:
                     continue
+                val = "".join(chars).replace("_", " ")
+                setattr(obj, key, val)
+            else:
+                vstart = i
+                while i < n and rest[i] != " ":
+                    i += 1
+                token = rest[vstart:i]
+                if "." in token:
+                    try:
+                        setattr(obj, key, float(token))
+                    except ValueError:
+                        pass
+                else:
+                    try:
+                        setattr(obj, key, int(token))
+                    except ValueError:
+                        pass
         obj.save()
         print(obj.id)
 
     def do_show(self, arg):
         """Print string representation of an instance."""
         args = arg.split()
-        if len(args) == 0:
-            print('** class name missing **')
+        if not args:
+            print("** class name missing **")
             return
         if args[0] not in HBNBCommand.classes:
             print("** class doesn't exist **")
             return
         if len(args) < 2:
-            print('** instance id missing **')
+            print("** instance id missing **")
             return
-        key = '{}.{}'.format(args[0], args[1])
+        key = "{}.{}".format(args[0], args[1])
         obj = storage.all().get(key)
         if obj is None:
-            print('** no instance found **')
+            print("** no instance found **")
         else:
             print(obj)
 
     def do_destroy(self, arg):
         """Delete an instance by class name and id."""
         args = arg.split()
-        if len(args) == 0:
-            print('** class name missing **')
+        if not args:
+            print("** class name missing **")
             return
         if args[0] not in HBNBCommand.classes:
             print("** class doesn't exist **")
             return
         if len(args) < 2:
-            print('** instance id missing **')
+            print("** instance id missing **")
             return
-        key = '{}.{}'.format(args[0], args[1])
+        key = "{}.{}".format(args[0], args[1])
         obj = storage.all().get(key)
         if obj is None:
-            print('** no instance found **')
+            print("** no instance found **")
         else:
             obj.delete()
             storage.save()
 
     def do_all(self, arg):
-        """Print all instances, optionally filtered."""
+        """Print all instances, optionally by class."""
         args = arg.split()
-        if len(args) > 0:
-            if args[0] not in HBNBCommand.classes:
-                print("** class doesn't exist **")
-                return
-        if len(args) == 0:
+        if args and args[0] not in HBNBCommand.classes:
+            print("** class doesn't exist **")
+            return
+        if not args:
             objs = storage.all().values()
         else:
             objs = storage.all(
@@ -128,45 +155,46 @@ class HBNBCommand(cmd.Cmd):
     def do_update(self, arg):
         """Update an instance attribute."""
         args = arg.split(None, 3)
-        if len(args) == 0:
-            print('** class name missing **')
+        if not args:
+            print("** class name missing **")
             return
         if args[0] not in HBNBCommand.classes:
             print("** class doesn't exist **")
             return
         if len(args) < 2:
-            print('** instance id missing **')
+            print("** instance id missing **")
             return
-        key = '{}.{}'.format(args[0], args[1])
+        key = "{}.{}".format(args[0], args[1])
         obj = storage.all().get(key)
         if obj is None:
-            print('** no instance found **')
+            print("** no instance found **")
             return
         if len(args) < 3:
-            print('** attribute name missing **')
+            print("** attribute name missing **")
             return
         if len(args) < 4:
-            print('** value missing **')
+            print("** value missing **")
             return
         attr = args[2]
         val = args[3]
-        if val.startswith('"') and val.endswith('"'):
-            if len(val) >= 2:
-                val = val[1:-1]
-        try:
-            if '.' in val:
-                val = float(val)
-            else:
-                val = int(val)
-        except ValueError:
-            pass
+        if val.startswith('"') and val.endswith('"') and \
+                len(val) >= 2:
+            val = val[1:-1]
+        else:
+            try:
+                if "." in val:
+                    val = float(val)
+                else:
+                    val = int(val)
+            except ValueError:
+                pass
         setattr(obj, attr, val)
         obj.save()
 
     def do_count(self, arg):
-        """Retrieve the number of instances."""
+        """Retrieve number of instances of a class."""
         args = arg.split()
-        if len(args) == 0:
+        if not args:
             print("** class doesn't exist **")
             return
         if args[0] not in HBNBCommand.classes:
@@ -176,5 +204,5 @@ class HBNBCommand(cmd.Cmd):
         print(len(objs))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     HBNBCommand().cmdloop()
